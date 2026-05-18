@@ -1,0 +1,169 @@
+services:
+  frontend:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend/index.html:/usr/share/nginx/html/index.html:ro
+      - ./frontend/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - gateway
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+
+  gateway:
+    build: .
+    image: sre-demo/gateway:1.0.0
+    command: ["node", "gateway/index.js"]
+    ports:
+      - "3000:3000"
+    environment:
+      AUTH_URL: http://auth:3001
+      PRODUCT_URL: http://product:3002
+      ORDER_URL: http://order:3003
+      PAYMENT_URL: http://payment:3004
+      NOTIFICATION_URL: http://notification:3005
+      PROFILE_URL: http://profile:3006
+    depends_on:
+      - auth
+      - product
+      - order
+      - payment
+      - notification
+      - profile
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+
+  auth:
+    build: .
+    image: sre-demo/auth:1.0.0
+    command: ["node", "services/auth/index.js"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    deploy:
+      replicas: 2
+
+  product:
+    build: .
+    image: sre-demo/product:1.0.0
+    command: ["node", "services/product/index.js"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3002/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    deploy:
+      replicas: 2
+
+  order:
+    build: .
+    image: sre-demo/order:1.0.0
+    command: ["node", "services/order/index.js"]
+    environment:
+      DATABASE_URL: postgres://sre:sre@postgres:5432/sre
+    depends_on:
+      - postgres
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3003/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    deploy:
+      replicas: 2
+
+  payment:
+    build: .
+    image: sre-demo/payment:1.0.0
+    command: ["node", "services/payment/index.js"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3004/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    deploy:
+      replicas: 2
+
+  notification:
+    build: .
+    image: sre-demo/notification:1.0.0
+    command: ["node", "services/notification/index.js"]
+    environment:
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - redis
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3005/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    deploy:
+      replicas: 2
+
+  profile:
+    build: .
+    image: sre-demo/profile:1.0.0
+    command: ["node", "services/profile/index.js"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3006/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    deploy:
+      replicas: 2
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sre
+      POSTGRES_PASSWORD: sre
+      POSTGRES_DB: sre
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sre"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+
+  grafana:
+    image: grafana/grafana:11.1.4
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
+volumes:
+  postgres_data:
+  redis_data:

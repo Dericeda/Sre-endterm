@@ -1,0 +1,56 @@
+- name: Configure SRE demo nodes
+  hosts: sre_nodes
+  become: true
+  vars:
+    app_dir: /opt/sre-end-term
+  tasks:
+    - name: Install required packages
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - gnupg
+          - docker.io
+          - docker-compose-plugin
+        state: present
+        update_cache: true
+
+    - name: Enable Docker
+      ansible.builtin.service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Create application directory
+      ansible.builtin.file:
+        path: "{{ app_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy application source
+      ansible.builtin.copy:
+        src: ../
+        dest: "{{ app_dir }}/"
+        mode: preserve
+        owner: root
+        group: root
+
+    - name: Deploy application with Docker Compose
+      ansible.builtin.command:
+        cmd: docker compose up -d
+        chdir: "{{ app_dir }}"
+      changed_when: true
+
+- name: Initialize Docker Swarm manager
+  hosts: swarm_managers
+  become: true
+  tasks:
+    - name: Initialize swarm if needed
+      ansible.builtin.shell: |
+        docker info --format '{{ "{{.Swarm.LocalNodeState}}" }}' | grep -q active || docker swarm init
+      changed_when: true
+
+    - name: Deploy Swarm stack
+      ansible.builtin.command:
+        cmd: docker stack deploy -c /opt/sre-end-term/docker-compose.yml sreapp
+      changed_when: true

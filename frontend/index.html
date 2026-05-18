@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SRE Demo Store</title>
+    <style>
+      body { margin: 0; font-family: Arial, sans-serif; color: #18202a; background: #f5f7fb; }
+      header { background: #12343b; color: white; padding: 24px; }
+      main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap: 16px; }
+      section { background: white; border: 1px solid #d9e1ea; border-radius: 8px; padding: 16px; }
+      button { background: #0f766e; color: white; border: 0; border-radius: 6px; padding: 10px 14px; cursor: pointer; }
+      pre { white-space: pre-wrap; background: #eef2f7; padding: 12px; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>SRE Demo Store</h1>
+      <p>Microservices application with SLI/SLO monitoring and incident simulation.</p>
+    </header>
+    <main>
+      <section>
+        <h2>Products</h2>
+        <button onclick="loadProducts()">Load products</button>
+        <pre id="products">Waiting...</pre>
+      </section>
+      <section>
+        <h2>Order Flow</h2>
+        <button onclick="createOrder()">Create demo order</button>
+        <pre id="orders">Waiting...</pre>
+      </section>
+    </main>
+    <script>
+      async function show(id, promise) {
+        document.getElementById(id).textContent = JSON.stringify(await promise.then(r => r.json()), null, 2);
+      }
+      function loadProducts() { show('products', fetch('/api/products')); }
+      function createOrder() {
+        show('orders', fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ userId: 'demo-user', productId: 'p1' })
+        }));
+      }
+    </script>
+  </body>
+</html>

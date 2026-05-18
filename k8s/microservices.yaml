@@ -1,0 +1,317 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+  namespace: sre-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: auth
+  template:
+    metadata:
+      labels:
+        app: auth
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3001"
+    spec:
+      containers:
+        - name: auth
+          image: sre-demo/auth:1.0.0
+          command: ["node", "services/auth/index.js"]
+          ports:
+            - containerPort: 3001
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3001
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth
+  namespace: sre-demo
+spec:
+  selector:
+    app: auth
+  ports:
+    - port: 3001
+      targetPort: 3001
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product
+  namespace: sre-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: product
+  template:
+    metadata:
+      labels:
+        app: product
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3002"
+    spec:
+      containers:
+        - name: product
+          image: sre-demo/product:1.0.0
+          command: ["node", "services/product/index.js"]
+          ports:
+            - containerPort: 3002
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3002
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3002
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: product
+  namespace: sre-demo
+spec:
+  selector:
+    app: product
+  ports:
+    - port: 3002
+      targetPort: 3002
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order
+  namespace: sre-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: order
+  template:
+    metadata:
+      labels:
+        app: order
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3003"
+    spec:
+      containers:
+        - name: order
+          image: sre-demo/order:1.0.0
+          command: ["node", "services/order/index.js"]
+          envFrom:
+            - configMapRef:
+                name: app-config
+          ports:
+            - containerPort: 3003
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3003
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3003
+          resources:
+            requests:
+              cpu: 150m
+              memory: 160Mi
+            limits:
+              cpu: 700m
+              memory: 384Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order
+  namespace: sre-demo
+spec:
+  selector:
+    app: order
+  ports:
+    - port: 3003
+      targetPort: 3003
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment
+  namespace: sre-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: payment
+  template:
+    metadata:
+      labels:
+        app: payment
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3004"
+    spec:
+      containers:
+        - name: payment
+          image: sre-demo/payment:1.0.0
+          command: ["node", "services/payment/index.js"]
+          ports:
+            - containerPort: 3004
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3004
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3004
+          resources:
+            requests:
+              cpu: 150m
+              memory: 160Mi
+            limits:
+              cpu: 700m
+              memory: 384Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment
+  namespace: sre-demo
+spec:
+  selector:
+    app: payment
+  ports:
+    - port: 3004
+      targetPort: 3004
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification
+  namespace: sre-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: notification
+  template:
+    metadata:
+      labels:
+        app: notification
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3005"
+    spec:
+      containers:
+        - name: notification
+          image: sre-demo/notification:1.0.0
+          command: ["node", "services/notification/index.js"]
+          envFrom:
+            - configMapRef:
+                name: app-config
+          ports:
+            - containerPort: 3005
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3005
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3005
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification
+  namespace: sre-demo
+spec:
+  selector:
+    app: notification
+  ports:
+    - port: 3005
+      targetPort: 3005
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: profile
+  namespace: sre-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: profile
+  template:
+    metadata:
+      labels:
+        app: profile
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3006"
+    spec:
+      containers:
+        - name: profile
+          image: sre-demo/profile:1.0.0
+          command: ["node", "services/profile/index.js"]
+          ports:
+            - containerPort: 3006
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3006
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3006
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: profile
+  namespace: sre-demo
+spec:
+  selector:
+    app: profile
+  ports:
+    - port: 3006
+      targetPort: 3006

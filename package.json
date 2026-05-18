@@ -1,0 +1,24 @@
+{
+  "name": "sre-end-term-microservices",
+  "version": "1.0.0",
+  "description": "End-term SRE implementation with microservices, Docker Swarm, Kubernetes, Terraform, Ansible, Prometheus and Grafana.",
+  "private": true,
+  "scripts": {
+    "start:auth": "node services/auth/index.js",
+    "start:product": "node services/product/index.js",
+    "start:order": "node services/order/index.js",
+    "start:payment": "node services/payment/index.js",
+    "start:notification": "node services/notification/index.js",
+    "start:profile": "node services/profile/index.js",
+    "start:gateway": "node gateway/index.js",
+    "validate": "node scripts/validate.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "prom-client": "^15.1.3",
+    "pg": "^8.12.0",
+    "ioredis": "^5.4.1",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {}
+}
