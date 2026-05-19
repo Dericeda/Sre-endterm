@@ -1,6 +1,7 @@
 const express = require('express');
 const client = require('prom-client');
 const morgan = require('morgan');
+const path = require('path');
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
@@ -23,6 +24,7 @@ const upstreamCounter = new client.Counter({
 
 app.use(express.json());
 app.use(morgan('combined'));
+app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 async function proxy(target, path, req, res) {
   const response = await fetch(`${services[target]}${path}`, {

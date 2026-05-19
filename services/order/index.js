@@ -4,6 +4,8 @@ const { createService } = require('../common/service');
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL || 'postgres://sre:sre@postgres:5432/sre'
 });
+const memoryOrders = [];
+let databaseAvailable = true;
 
 async function ensureSchema() {
   await pool.query(`
@@ -35,7 +37,18 @@ createService({
         );
         res.status(201).json(result.rows[0]);
       } catch (error) {
-        next(error);
+        databaseAvailable = false;
+        const { userId = 'demo-user', productId = 'p1' } = req.body || {};
+        const order = {
+          id: memoryOrders.length + 1,
+          user_id: userId,
+          product_id: productId,
+          status: 'created',
+          storage: 'memory-fallback',
+          created_at: new Date().toISOString()
+        };
+        memoryOrders.unshift(order);
+        res.status(201).json(order);
       }
     });
 
@@ -45,8 +58,13 @@ createService({
         const result = await pool.query('SELECT * FROM orders ORDER BY created_at DESC LIMIT 20');
         res.json(result.rows);
       } catch (error) {
-        next(error);
+        databaseAvailable = false;
+        res.json(memoryOrders.slice(0, 20));
       }
+    });
+
+    app.get('/storage', (req, res) => {
+      res.json({ databaseAvailable, fallbackOrders: memoryOrders.length });
     });
   }
 });

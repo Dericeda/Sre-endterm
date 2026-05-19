@@ -3,45 +3,426 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SRE Demo Store</title>
+    <title>SRE Demo Commerce</title>
     <style>
-      body { margin: 0; font-family: Arial, sans-serif; color: #18202a; background: #f5f7fb; }
-      header { background: #12343b; color: white; padding: 24px; }
-      main { max-width: 960px; margin: 24px auto; padding: 0 16px; display: grid; gap: 16px; }
-      section { background: white; border: 1px solid #d9e1ea; border-radius: 8px; padding: 16px; }
-      button { background: #0f766e; color: white; border: 0; border-radius: 6px; padding: 10px 14px; cursor: pointer; }
-      pre { white-space: pre-wrap; background: #eef2f7; padding: 12px; border-radius: 6px; }
+      :root {
+        --ink: #17212b;
+        --muted: #5d6b7a;
+        --line: #d8e0ea;
+        --bg: #f4f7fb;
+        --panel: #ffffff;
+        --primary: #0f766e;
+        --primary-dark: #115e59;
+        --warn: #b45309;
+        --good: #15803d;
+        --bad: #b91c1c;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+      }
+
+      header {
+        background: #12343b;
+        color: #fff;
+        padding: 28px 32px;
+      }
+
+      header h1 {
+        margin: 0 0 8px;
+        font-size: 30px;
+        letter-spacing: 0;
+      }
+
+      header p {
+        margin: 0;
+        max-width: 880px;
+        color: #dbe7ea;
+      }
+
+      main {
+        max-width: 1180px;
+        margin: 24px auto 48px;
+        padding: 0 18px;
+        display: grid;
+        gap: 18px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .two {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 18px;
+      }
+
+      section, .metric {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 18px;
+      }
+
+      h2 {
+        margin: 0 0 12px;
+        font-size: 19px;
+      }
+
+      h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 24px;
+        margin-top: 5px;
+      }
+
+      .metric span, .muted {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 12px 0;
+      }
+
+      button {
+        border: 0;
+        border-radius: 6px;
+        padding: 10px 14px;
+        background: var(--primary);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button.secondary {
+        background: #334155;
+      }
+
+      button:hover {
+        background: var(--primary-dark);
+      }
+
+      button.secondary:hover {
+        background: #1f2937;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+      }
+
+      th, td {
+        border-bottom: 1px solid var(--line);
+        padding: 10px 8px;
+        text-align: left;
+        font-size: 14px;
+      }
+
+      th {
+        color: var(--muted);
+        font-weight: 700;
+      }
+
+      .status-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .status-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 9px 10px;
+        background: #fbfdff;
+      }
+
+      .badge {
+        border-radius: 999px;
+        padding: 4px 9px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .ok { background: #dcfce7; color: var(--good); }
+      .warn { background: #fef3c7; color: var(--warn); }
+      .fail { background: #fee2e2; color: var(--bad); }
+
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .step {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px;
+        background: #fbfdff;
+        min-height: 86px;
+      }
+
+      .step strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      pre {
+        margin: 10px 0 0;
+        padding: 12px;
+        min-height: 92px;
+        overflow: auto;
+        white-space: pre-wrap;
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+
+      .links {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .link-card {
+        display: block;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        text-decoration: none;
+        color: var(--ink);
+        background: #fbfdff;
+      }
+
+      .link-card span {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 900px) {
+        .grid, .two, .links, .flow {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
   <body>
     <header>
-      <h1>SRE Demo Store</h1>
-      <p>Microservices application with SLI/SLO monitoring and incident simulation.</p>
+      <h1>SRE Demo Commerce</h1>
+      <p>A product-facing view of a distributed microservices platform: browse products, create a demo order, check service health, and see how reliability is measured.</p>
     </header>
+
     <main>
-      <section>
-        <h2>Products</h2>
-        <button onclick="loadProducts()">Load products</button>
-        <pre id="products">Waiting...</pre>
-      </section>
-      <section>
-        <h2>Order Flow</h2>
-        <button onclick="createOrder()">Create demo order</button>
-        <pre id="orders">Waiting...</pre>
-      </section>
+      <div class="grid">
+        <div class="metric">
+          <span>Availability SLO</span>
+          <strong>99%</strong>
+          <span>Target for service uptime</span>
+        </div>
+        <div class="metric">
+          <span>Latency SLO</span>
+          <strong>&lt; 200 ms</strong>
+          <span>Target p95 API response</span>
+        </div>
+        <div class="metric">
+          <span>Error Rate SLO</span>
+          <strong>&lt; 1%</strong>
+          <span>Target server-side failures</span>
+        </div>
+        <div class="metric">
+          <span>Architecture</span>
+          <strong>6 services</strong>
+          <span>Replicated and monitored</span>
+        </div>
+      </div>
+
+      <div class="two">
+        <section>
+          <h2>Customer Journey</h2>
+          <p class="muted">This is the simple business flow the platform supports. Each step is backed by a separate service so failures are easier to isolate.</p>
+          <div class="flow">
+            <div class="step"><strong>1. Login</strong><span class="muted">Auth validates the user.</span></div>
+            <div class="step"><strong>2. Browse</strong><span class="muted">Product service returns catalog.</span></div>
+            <div class="step"><strong>3. Order</strong><span class="muted">Order service writes to PostgreSQL.</span></div>
+            <div class="step"><strong>4. Payment</strong><span class="muted">Payment service simulates authorization.</span></div>
+            <div class="step"><strong>5. Notify</strong><span class="muted">Notification service queues a message.</span></div>
+          </div>
+          <div class="actions">
+            <button onclick="loadProducts()">Load Products</button>
+            <button onclick="createOrder()">Create Demo Order</button>
+            <button class="secondary" onclick="runDemo()">Run Full Demo</button>
+          </div>
+          <pre id="business-output">Ready. Run the demo to see API responses.</pre>
+        </section>
+
+        <section>
+          <h2>Service Health</h2>
+          <p class="muted">Green means the gateway can reach the core application services.</p>
+          <div class="actions">
+            <button onclick="checkHealth()">Refresh Health</button>
+          </div>
+          <div id="health-list" class="status-list"></div>
+        </section>
+      </div>
+
+      <div class="two">
+        <section>
+          <h2>Product Catalog</h2>
+          <p class="muted">A product manager can use this area to verify that the user-facing catalog is available.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Product</th>
+                <th>Price</th>
+              </tr>
+            </thead>
+            <tbody id="product-table">
+              <tr><td colspan="3">Click "Load Products".</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2>Reliability Evidence</h2>
+          <div class="links">
+            <a class="link-card" href="http://localhost:9091" target="_blank">
+              Prometheus
+              <span>Metrics, targets and alerts</span>
+            </a>
+            <a class="link-card" href="http://localhost:3002" target="_blank">
+              Grafana
+              <span>Dashboards for SLO tracking</span>
+            </a>
+            <a class="link-card" href="/metrics" target="_blank">
+              Gateway Metrics
+              <span>Raw Prometheus metrics</span>
+            </a>
+          </div>
+          <pre id="sre-output">Incident scenario: Order Service fails when database configuration is wrong. Monitoring detects the issue, then the configuration is fixed and the service is restarted.</pre>
+        </section>
+      </div>
     </main>
+
     <script>
-      async function show(id, promise) {
-        document.getElementById(id).textContent = JSON.stringify(await promise.then(r => r.json()), null, 2);
+      const services = [
+        ['Gateway', '/health'],
+        ['Products', '/api/products'],
+        ['Orders', '/api/orders'],
+        ['Profile', '/api/profiles/demo-user']
+      ];
+
+      function format(data) {
+        return JSON.stringify(data, null, 2);
       }
-      function loadProducts() { show('products', fetch('/api/products')); }
-      function createOrder() {
-        show('orders', fetch('/api/orders', {
+
+      async function request(url, options) {
+        const response = await fetch(url, options);
+        const text = await response.text();
+        try {
+          return { ok: response.ok, status: response.status, body: JSON.parse(text) };
+        } catch {
+          return { ok: response.ok, status: response.status, body: text };
+        }
+      }
+
+      async function loadProducts() {
+        const result = await request('/api/products');
+        document.getElementById('business-output').textContent = format(result);
+        const rows = result.body.map((product) => `
+          <tr>
+            <td>${product.id}</td>
+            <td>${product.name}</td>
+            <td>$${product.price}</td>
+          </tr>
+        `).join('');
+        document.getElementById('product-table').innerHTML = rows;
+      }
+
+      async function createOrder() {
+        const result = await request('/api/orders', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ userId: 'demo-user', productId: 'p1' })
-        }));
+        });
+        document.getElementById('business-output').textContent = format(result);
       }
+
+      async function runDemo() {
+        const login = await request('/api/login', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ username: 'demo-user' })
+        });
+        const products = await request('/api/products');
+        const order = await request('/api/orders', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ userId: 'demo-user', productId: 'p1' })
+        });
+        const payment = await request('/api/payments', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ amount: 35 })
+        });
+        const notification = await request('/api/notifications', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ message: 'Demo order created' })
+        });
+        document.getElementById('business-output').textContent = format({
+          login,
+          products: products.body,
+          order,
+          payment,
+          notification
+        });
+        await loadProducts();
+      }
+
+      async function checkHealth() {
+        const container = document.getElementById('health-list');
+        container.innerHTML = '';
+        for (const [name, url] of services) {
+          const row = document.createElement('div');
+          row.className = 'status-row';
+          row.innerHTML = `<span>${name}</span><span class="badge warn">checking</span>`;
+          container.appendChild(row);
+          const badge = row.querySelector('.badge');
+          try {
+            const result = await request(url);
+            badge.className = `badge ${result.ok ? 'ok' : 'fail'}`;
+            badge.textContent = result.ok ? `healthy ${result.status}` : `error ${result.status}`;
+          } catch {
+            badge.className = 'badge fail';
+            badge.textContent = 'unreachable';
+          }
+        }
+      }
+
+      checkHealth();
     </script>
   </body>
 </html>
